@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ollama Chatbot</title>
+    <style>
+        #chat {
+            border: 1px solid #ccc;
+            padding: 10px;
+            width: 400px;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        #user_input {
+            width: 300px;
+        }
+    </style>
+    <script>
+        async function sendMessage() {
+            let input = document.getElementById("user_input").value.trim();
+            if (!input) return;
+
+            // Show user message
+            const chatDiv = document.getElementById("chat");
+            chatDiv.innerHTML += `<p><b>You:</b> ${input}</p>`;
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+            document.getElementById("user_input").value = "";
+
+            try {
+                let response = await fetch(`/ask/?q=${encodeURIComponent(input)}`);
+                let data = await response.json();
+
+                chatDiv.innerHTML += `<p><b>Bot:</b> ${data.response}</p>`;
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+            } catch (error) {
+                chatDiv.innerHTML += `<p><b>Bot:</b> Error fetching response</p>`;
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+                console.error(error);
+            }
+        }
+
+        // Allow pressing Enter to send message
+        document.addEventListener("DOMContentLoaded", () => {
+            const inputBox = document.getElementById("user_input");
+            inputBox.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") sendMessage();
+            });
+        });
+    </script>
+</head>
+<body>
+    <h2>Chatbot (Ollama + Django)</h2>
+    <div id="chat"></div>
+    <input type="text" id="user_input" placeholder="Type your message" />
+    <button onclick="sendMessage()">Send</button>
+</body>
+</html>
